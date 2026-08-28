@@ -1,0 +1,63 @@
+type Employee {
+    id: ID!
+    firstName: String!
+    lastName: String!
+    email: String!
+    department: String
+    salary: Float
+    status: String!
+}
+
+type EmployeePage {
+    content: [Employee!]!
+    totalElements: Int!
+    totalPages: Int!
+    number: Int!
+    size: Int!
+    first: Boolean!
+    last: Boolean!
+}
+
+input EmployeeInput {
+    id: ID
+    firstName: String
+    lastName: String
+    email: String
+    department: String
+    salary: Float
+    status: String
+}
+
+# Generic response wrapper (but GraphQL needs concrete types)
+type ApiResponse {
+    success: Boolean!
+    message: String!
+    timestamp: String!
+    data: Employee   # for mutations, or a union type...
+}
+
+# But for pagination we need a separate type
+type QueryResponse {
+    success: Boolean!
+    message: String!
+    timestamp: String!
+    data: EmployeePage!
+}
+
+type MutationResponse {
+    success: Boolean!
+    message: String!
+    timestamp: String!
+    data: Employee
+}
+
+type Query {
+    employees(page: Int = 0, size: Int = 10): QueryResponse!
+}
+
+type Mutation {
+    addEmployee(input: EmployeeInput!): MutationResponse!
+    updateEmployee(input: EmployeeInput!): MutationResponse!
+    updateEmployeeStatus(id: ID!, status: String!): MutationResponse!
+    deleteEmployee(id: ID!): MutationResponse!
+}
